@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "../src/drum_profile.h"
 #include "../src/library_profile.h"
 #include "../src/tab_model.h"
 
@@ -87,6 +88,31 @@ int main() {
     CHECK(FindKeyswitch(lib, 12, &grp) && grp == 0);         // Sustain
     CHECK(FindKeyswitch(lib, lib.handPositionNote) != nullptr);
     CHECK(FindKeyswitch(lib, 50) == nullptr);
+  }
+
+  {  // Invasion 2 drum map: every note from invasion2.txt is mapped exactly once
+    const DrumLibrary& dl = ActiveDrumLibrary();
+    const int mapNotes[] = {89, 88, 87, 86, 85, 84, 83, 81, 80, 77, 76, 75, 74, 73, 72, 69, 68,
+                            67, 66, 65, 64, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49,
+                            48, 47, 46, 45, 44, 43, 42, 39, 38, 37, 36, 35, 34, 25, 22, 19, 18, 17};
+    int total = 0;
+    std::vector<int> seen(128, 0);
+    for (const auto& p : dl.pieces) {
+      CHECK(!p.artics.empty());
+      CHECK(p.x0 < p.x1 && p.y0 < p.y1 && p.x0 >= 0 && p.x1 <= kDesignW && p.y1 <= kDesignH);
+      for (const auto& a : p.artics) {
+        ++total;
+        CHECK(seen[a.note]++ == 0);
+      }
+    }
+    CHECK(total == (int)(sizeof(mapNotes) / sizeof(mapNotes[0])));
+    for (int n : mapNotes) {
+      int pc = -1, ar = -1;
+      CHECK(FindDrumNote(dl, n, pc, ar));
+    }
+    int pc = -1, ar = -1;
+    CHECK(FindDrumNote(dl, 51, pc, ar) && std::string(dl.pieces[pc].name) == "Hi-Hat" && ar == 0);
+    CHECK(!FindDrumNote(dl, 40, pc, ar));
   }
 
   if (g_fail == 0) std::printf("All tests passed\n");

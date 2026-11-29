@@ -11,6 +11,27 @@ A native REAPER extension (C++, Win32/GDI) that shows a MIDI take as guitar/bass
    - **Hand Pos:** uses the lowest fret of the selected notes as its velocity. Hydra treats this velocity as the fret. Change it with Shift+Up/Down.
    - **Mute Str / Choke Str:** these are held across the selected notes.
 
+## Drum Editor (Invasion 2)
+
+A second window, **Extensions > Drum Editor (Invasion 2)**, or the action *Drum Editor: Show/hide drum editor (Invasion 2)*, edits drum parts the same way:
+
+- **Kit drawing.** The top of the window shows a realistic rendering of the full Invasion 2 kit from the drummer's seat, laid out like the Invasion 2 kit render. It's drawn with GDI+: alpine-white lacquered shells with a blue snare, black hardware, dark-bronze cymbals, dark-clear tom heads, and coated snare and kick heads. The kit pieces are:
+  - two kicks plus ADK, snare, three rack toms, four floor toms and three roto toms
+  - hi-hat, X-hats and ride
+  - four crashes, three chinas, two splashes, a stack and two effect bells
+- **Highlights.** Each piece lights up blue, with its articulation name, while it plays. When playback is stopped, the hits at the edit cursor light up instead. Pieces with selected hits get an amber outline.
+- **Entering hits:**
+  - Click a kit piece to insert its main articulation at the cursor. Right-click a piece to choose any of its articulations.
+  - **Ctrl+click** a piece to only hear it: it plays and lights up, but nothing is inserted. **Ctrl+right-click** lets you hear any of its articulations. Shift and Alt still set accent and ghost velocity.
+  - Letter keys: K/J kicks, S snare, D side stick, H/O/P hi-hat closed/open/pedal, R/B ride/bell, C/V crashes, X/Z chinas, T/Y/U rack toms, F/G floor toms.
+  - Number keys 1–9 pick an articulation of the caret row's piece.
+  - Hold Shift to accent (velocity 127) or Alt for a ghost note (velocity 45).
+  - Double-click an empty grid cell to insert that row's main articulation.
+- **Drum grid.** Below the kit, each kit piece has its own row, and each hit is drawn as a symbol for its articulation, shaded by velocity. Rows for pieces you haven't used are hidden unless you turn on **Show all kit pieces as rows** in the right-click menu.
+- **Editing:** drag hits to move them, or up and down to move them to another piece. Right-click a hit to change its articulation. Shift+Up/Down changes velocity, and Ctrl+Shift+Up/Down cycles through articulations. Space, Delete, zoom and undo work as in the Tab Editor.
+
+The note map comes from `REAPER\MIDINoteNames\invasion2.txt` and lives in `src/drum_profile.cpp`. To check the kit artwork without REAPER, run `kit_preview.exe out.bmp` from the build folder.
+
 ## Build and install
 
 You need Visual Studio Build Tools with "Desktop development with C++" and CMake.
@@ -49,6 +70,11 @@ Note preview uses REAPER's virtual MIDI keyboard input. Arm a track that has tha
 | `src/reaper_api.*` | Minimal hand-written subset of the REAPER SDK, resolved by name at load |
 | `src/tab_model.*` | Tunings and string/fret assignment (no REAPER dependency; unit-tested) |
 | `src/library_profile.*` | Sample-library profiles: Shreddage 3 Hydra keyswitches, playable range, setup tips |
+| `src/drum_profile.*` | Invasion 2 kit pieces, articulations (MIDI notes), drawing layout |
+| `src/drum_window.cpp` | The Drum Editor window: highlights, drum grid editing |
+| `src/kit_render.*` | Realistic GDI+ kit artwork, glow highlights and hit testing |
+| `src/editor_common.*` | Helpers shared by both editors (time, take lookup, drawing) |
+| `tests/kit_preview.cpp` | Renders the kit artwork to a BMP for checking without REAPER |
 | `src/tab_window.cpp` | The window: drawing, mouse/keyboard editing, docking |
 | `tests/test_model.cpp` | Tests for the assignment logic |
 
