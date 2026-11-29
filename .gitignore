@@ -1,0 +1,15 @@
+# Build output (build.ps1 builds in %TEMP%, but local CMake builds land here)
+build/
+out/
+*.dll
+*.lib
+*.exp
+*.obj
+*.pdb
+*.ilk
+*.exe
+
+# Editors
+.vs/
+.vscode/
+*.user
